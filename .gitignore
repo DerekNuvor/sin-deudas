@@ -1,0 +1,29 @@
+# Datos personales: nunca deben entrar al repositorio
+*.pdf
+*.PDF
+*.csv
+*.xlsx
+*.numbers
+*.jpg
+*.jpeg
+*.heic
+*.HEIC
+prompt-app-deudas.md
+*prompt-app-deudas*
+DatosPersonales/
+datos-personales*.json
+*.respaldo
+*.backup
+Estados de Cuenta*/
+Recibos*/
+
+# Xcode y macOS
+.DS_Store
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+.build/
+mis-datos*.json
+copia-sin-deudas*.json
+*.ics
