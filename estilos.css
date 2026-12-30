@@ -1,0 +1,41 @@
+:root{color-scheme:light dark;--fondo:#f4f6f3;--sup:#fff;--tinta:#191919;--sua:#5d655f;--linea:#e2e6e1;--marca:#0f5c4d;--sobre:#fff;--velo:#e3efea;--mal:#b3261e;--malv:#fbeae8;--ojo:#7a4d00;--ojov:#fdf1d8;--bien:#006c10;--s1:#257de0;--s2:#f47230;--s3:#00b894;--rej:#e7e7e7;--eje:#c2c2c2}
+@media(prefers-color-scheme:dark){:root{--fondo:#0d1210;--sup:#191919;--tinta:#efefef;--sua:#a3aaa5;--linea:#2d3330;--marca:#7fd1bc;--sobre:#06251e;--velo:#17302a;--mal:#ff9d95;--malv:#391917;--ojo:#f6c667;--ojov:#33270f;--bien:#53c556;--s1:#338ced;--s2:#e76624;--s3:#00a888;--rej:#303030;--eje:#474747}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:17px/1.4 -apple-system,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:600px;margin:auto;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 92px)}
+h1{font-size:30px;line-height:1.15;margin:0 0 16px;letter-spacing:-.02em}h2{font-size:20px;margin:30px 0 10px;letter-spacing:-.01em}h3{font-size:17px;margin:0}p{margin:0 0 10px}
+small,.sua{color:var(--sua)}small{font-size:14px}.num,td,.fila b{font-variant-numeric:tabular-nums}
+.der{text-align:right}.mal{color:var(--mal)}.bien{color:var(--bien)}
+.clave{background:var(--marca);color:var(--sobre);border-radius:22px;padding:22px}
+.clave small{color:inherit;opacity:.85}.clave .grande{font-size:46px;font-weight:700;line-height:1.05;letter-spacing:-.03em;margin:4px 0 10px}.clave p:last-child{margin:0}
+.caja{background:var(--sup);border-radius:16px;padding:4px 16px}.caja.aire{padding:16px}
+.fila{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--linea);width:100%;min-height:48px}
+.fila:last-child{border:0}.fila>span:first-child{min-width:0;overflow-wrap:anywhere}.fila small{display:block}.fila b{white-space:nowrap}
+button.fila{background:none;border-width:0 0 1px;border-radius:0;color:inherit;font:inherit;text-align:left}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.par .caja{padding:14px 16px}.par b{display:block;font-size:22px}
+.nota{border-radius:14px;padding:13px 16px;margin:0 0 12px;background:var(--ojov);color:var(--ojo)}.nota.peligro{background:var(--malv);color:var(--mal)}.nota.calma{background:var(--velo);color:var(--tinta)}.nota ul{margin:6px 0 0;padding-left:20px}
+button.b{font:600 17px/1.2 inherit;font-family:inherit;min-height:48px;border:0;border-radius:13px;padding:12px 18px;background:var(--marca);color:var(--sobre);width:100%;margin-top:10px}
+button.b.dos{background:var(--velo);color:var(--marca)}button.b.mal{background:var(--malv);color:var(--mal)}button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--s1);outline-offset:2px}
+nav{position:fixed;inset:auto 0 0;background:var(--sup);border-top:1px solid var(--linea);display:flex;justify-content:center;padding:4px 4px env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;max-width:120px;min-height:54px;background:none;border:0;color:var(--sua);font:500 11px/1.2 -apple-system,system-ui,sans-serif;display:grid;justify-items:center;align-content:center;gap:3px;padding:0}
+nav button[aria-current]{color:var(--marca);font-weight:700}nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:600px;max-height:92dvh;border-radius:22px 22px 0 0;background:var(--fondo);color:var(--tinta);overflow:auto}
+dialog::backdrop{background:#0008}dialog form{padding:20px 18px calc(env(safe-area-inset-bottom) + 20px)}dialog h2{margin-top:0}
+label.c{display:block;margin:0 0 14px;font-weight:600;font-size:15px}label.c small{display:block;font-weight:400;margin-top:4px}
+input,select{display:block;width:100%;min-height:48px;margin-top:5px;padding:10px 12px;font:17px -apple-system,system-ui,sans-serif;color:var(--tinta);background:var(--sup);border:1px solid var(--eje);border-radius:11px;-webkit-appearance:none;appearance:none}
+label.si{display:flex;gap:12px;align-items:center;margin:0 0 14px;min-height:44px}input[type=checkbox]{width:26px;height:26px;min-height:0;margin:0;flex:none;padding:0;display:grid;place-content:center;border-radius:7px}
+input[type=checkbox]:checked{background:var(--marca);border-color:var(--marca)}input[type=checkbox]:checked::after{content:"✓";color:var(--sobre);font-weight:700;font-size:18px;line-height:1}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--marca);-webkit-appearance:auto;appearance:auto}
+.error{color:var(--mal);font-weight:600;min-height:1.4em}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--linea);border-radius:12px;padding:3px;margin-bottom:12px}.seg button{min-height:44px;border:0;border-radius:10px;background:none;color:inherit;font:600 15px -apple-system,system-ui,sans-serif}.seg [aria-pressed=true]{background:var(--sup)}
+table{width:100%;border-collapse:collapse;font-size:15px}th{font-weight:600;color:var(--sua);text-align:left;font-size:13px}td,th{padding:9px 4px;border-bottom:1px solid var(--linea);vertical-align:top}tr:last-child td{border:0}
+.ley{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--sua);margin-bottom:6px}.ley i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}.f1{background:var(--s1)}.f2{background:var(--s2)}.f3{background:var(--s3)}
+.graf{width:100%;height:auto;display:block;touch-action:pan-y}.graf text{font:12px -apple-system,system-ui,sans-serif;fill:var(--sua)}.graf path{fill:none;stroke-width:2;stroke-linejoin:round}.l1{stroke:var(--s1)}.l2{stroke:var(--s2)}.l3{stroke:var(--s3)}.rej{stroke:var(--rej)}.eje{stroke:var(--eje)}
+progress{width:100%;height:10px;-webkit-appearance:none;appearance:none;border:0;border-radius:5px;overflow:hidden;background:var(--linea)}progress::-webkit-progress-bar{background:var(--linea)}progress::-webkit-progress-value{background:var(--marca);border-radius:5px}
+details summary{padding:12px 0;font-weight:600;min-height:44px}
+#aviso{position:fixed;left:18px;right:18px;bottom:calc(env(safe-area-inset-bottom) + 78px);max-width:560px;margin:auto;background:var(--tinta);color:var(--fondo);border-radius:12px;padding:12px 16px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}#aviso.ver{opacity:1}
+#cortina{position:fixed;inset:0;background:var(--fondo);display:none;place-content:center;z-index:99}.oculto #cortina{display:grid}#cortina img,.logo{border-radius:20px}.puerta{padding-top:12vh}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.sep{height:16px}
+.invisible{position:fixed;width:1px;height:1px;min-height:0;opacity:0;padding:0;border:0;bottom:0}
