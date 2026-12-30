@@ -64,6 +64,8 @@ function pedir(titulo, campos, alGuardar, { boton = 'Guardar', nota = '', borrar
 const fila = (t, sub, v, acc = '') => `<${acc ? `button class="fila" ${acc}` : 'div class="fila"'}><span>${esc(t)}${sub ? `<small>${esc(sub)}</small>` : ''}</span><b>${esc(v)}</b></${acc ? 'button' : 'div'}>`;
 const caja = (filas, vacio) => `<div class="caja">${filas.join('') || `<p class="fila sua">${esc(vacio || '')}</p>`}</div>`;
 const boton = (t, a, cls = '') => `<button class="b ${cls}" data-a="${a}">${esc(t)}</button>`;
+const mayus = s => s ? s[0].toUpperCase() + s.slice(1) : '';
+const totalCuotas = () => e.tarjetas.flatMap(t => t.cuotas).reduce((s, q) => s + q.saldo, 0);
 const tarjeta = id => e.tarjetas.find(t => t.id === id);
 
 function alertas(c) {
@@ -106,7 +108,7 @@ P.inicio = c => {
     const u = e.tarjetas.filter(x => x.saldo > 0 && x.limite && minimoPend(x) > 0).sort((a, b) => a.limite.localeCompare(b.limite))[0];
     if (u) h += `<div class="clave"><small>Tu próximo pago mínimo</small><h3>${esc(u.nombre)}</h3><div class="grande num">${$$(minimoPend(u))}</div><p>antes del ${fecha(u.limite)}</p>${d ? `<p>Cuando tengas dinero extra, envíalo a ${esc(d.nombre)}, que cobra ${pct(d.tasa)} anual.</p>` : ''}</div>`;
   }
-  h += `<div class="par"><div class="caja"><small>Deuda total</small><b class="num">${$$(c.total)}</b></div><div class="caja"><small>Libre de deudas</small><b>${ok ? mesTxt(s.fin) || 'Ya' : 'Sin fecha'}</b></div></div><div class="sep"></div>${alertas(c)}`;
+  h += `<div class="par"><div class="caja"><small>Deuda total</small><b class="num">${$$(c.total)}</b>${totalCuotas() ? `<small>Incluye ${$$(totalCuotas())} en extrafinanciamientos y cuotas</small>` : ''}</div><div class="caja"><small>Libre de deudas</small><b>${ok ? mesTxt(s.fin) || 'Ya' : 'Sin fecha'}</b></div></div><div class="sep"></div>${alertas(c)}`;
   const px = e.tarjetas.filter(x => x.saldo > 0 && x.limite && (minimoPend(x) == null || minimoPend(x) > 0)).sort((a, b) => a.limite.localeCompare(b.limite));
   h += `<h2>Próximos pagos</h2>${caja(px.map(x => { const p = pagoTarjeta(c, x.id); return fila(x.nombre, `Antes del ${fecha(x.limite)}. ${x.cicloPagado ? 'El banco marca el mínimo como pagado' : x.minimo == null ? 'Falta el pago mínimo' : `Mínimo ${$$(minimoPend(x))}`}`, x.cicloPagado ? 'Pagado' : x.minimo == null ? '' : p == null ? $$(minimoPend(x)) : $$(p), `data-a="ver" data-id="${x.id}"`); }), 'No tienes pagos pendientes en este ciclo.')}`;
   const pag = e.tarjetas.flatMap(x => x.historial).filter(x => x.tipo === 'pago').reduce((a, x) => a + x.monto, 0);
@@ -119,7 +121,8 @@ P.tarjetas = c => {
   const pos = id => { const i = c.orden.findIndex(d => d.tarjeta === id); return i < 0 ? 999 : i; };
   const l = [...e.tarjetas].sort((a, b) => pos(a.id) - pos(b.id));
   return `<h1>Tarjetas</h1><p class="sua">${c.orden.length ? 'En el orden en que conviene pagarlas.' : 'El orden aparecerá cuando estén todas las tasas.'}</p>
-    ${caja(l.map((t, i) => fila(`${c.orden.length && t.saldo ? i + 1 + '. ' : ''}${t.nombre} ·${t.ult4}`, `${pct(M.tasaReal(t.tasa, t.iva))}${t.iva ? ' con IVA' : ''}. Vence el ${fecha(t.limite)}`, $$(t.saldo), `data-a="ver" data-id="${t.id}"`)), 'Todavía no hay tarjetas.')}
+    ${l.length ? caja([fila('Saldo de las tarjetas', '', $$(c.total - totalCuotas())), fila('Extrafinanciamientos y cuotas', '', $$(totalCuotas())), fila('Deuda total', '', $$(c.total))]) + '<div class="sep"></div>' : ''}
+    ${caja(l.flatMap((t, i) => [fila(`${c.orden.length && t.saldo ? i + 1 + '. ' : ''}${t.nombre} ·${t.ult4}`, `${pct(M.tasaReal(t.tasa, t.iva))}${t.iva ? ' con IVA' : ''}. Vence el ${fecha(t.limite)}`, $$(t.saldo), `data-a="ver" data-id="${t.id}"`), ...t.cuotas.filter(q => q.saldo).map(q => fila(mayus(q.nombre), `${q.avance ? `Cuota ${q.avance}. ` : ''}${$$(q.cuota)} al mes`, $$(q.saldo), `data-a="ver" data-id="${t.id}"`).replace('class="fila"', 'class="fila hija"'))]), 'Todavía no hay tarjetas.')}
     ${boton('Agregar tarjeta', 'tarjeta')}`;
 };
 function verTarjeta(c, t) {
@@ -127,7 +130,7 @@ function verTarjeta(c, t) {
   return `<button class="b dos" data-a="volver">Volver a Tarjetas</button><div class="sep"></div><h1>${esc(t.nombre)}</h1>
     ${caja([fila('Saldo', '', $$(t.saldo)), fila('Tasa anual', t.iva ? 'Incluye el 13 % de IVA' : '', pct(M.tasaReal(t.tasa, t.iva))), fila('Pago mínimo', t.mora ? `Incluye ${$$(t.mora)} en mora` : '', $$(t.minimo)), fila('Pagado en este ciclo', '', $$(t.pagadoCiclo)), fila('Te conviene pagar este mes', 'Incluye sus cuotas', p == null ? 'Sin plan' : $$(p)), fila('Fecha límite', '', fecha(t.limite)), fila('Fecha de corte', '', fecha(t.corte))])}
     ${boton('Registrar pago', 'pago')}${boton('Registrar compra', 'compra', 'dos')}${boton('Nuevo estado de cuenta', 'estado', 'dos')}${boton('Editar tarjeta', 'editar', 'dos')}
-    <h2>Cuotas y extrafinanciamientos</h2>${caja(t.cuotas.map(q => fila(q.nombre, `${$$(q.cuota)} al mes, ${pct(M.tasaReal(q.tasa, q.iva))}${q.avance ? `, ${q.avance}` : ''}`, $$(q.saldo), `data-a="cuota" data-id="${q.id}"`)), 'Esta tarjeta no tiene cuotas.')}
+    <h2>Cuotas y extrafinanciamientos</h2>${caja(t.cuotas.map(q => fila(mayus(q.nombre), `${$$(q.cuota)} al mes, ${pct(M.tasaReal(q.tasa, q.iva))}${q.avance ? `, ${q.avance}` : ''}`, $$(q.saldo), `data-a="cuota" data-id="${q.id}"`)), 'Esta tarjeta no tiene cuotas.')}
     ${t.cuotas.length ? '<p class="sua"><small>Un abono extra a la tarjeta puede no aplicarse a las cuotas. Confírmalo con el banco.</small></p>' : ''}${boton('Agregar cuotas', 'cuota', 'dos')}
     <h2>Historial</h2>${caja([...t.historial].reverse().slice(0, 40).map(x => fila(x.tipo === 'pago' ? 'Pago' : x.fijo ? 'Compra ya incluida en tus gastos' : 'Compra', fecha(x.fecha) + (x.nota ? `, ${x.nota}` : ''), (x.tipo === 'pago' ? '−' : '') + $$(x.monto))), 'Aquí verás tus pagos y compras.')}`;
 }
