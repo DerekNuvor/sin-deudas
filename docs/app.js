@@ -76,7 +76,7 @@ function alertas(c) {
   const s = c.elegido;
   if (s.estado === 'no-alcanza') {
     const rec = e.gastos.filter(g => !g.esencial && g.monto);
-    h += `<div class="nota peligro"><b>En ${mesTxt(s.mes)} te faltan ${$$(s.falta)} para los pagos mínimos.</b><br>Tienes ${$$(s.disponible)} y necesitas ${$$(s.obligatorio)}. Llama a tus bancos antes de la fecha límite.${rec.length ? ` Puedes revisar: ${rec.map(g => `${esc(g.nombre)} (${$$(M.mensual(g.monto, g.frecuencia))})`).join(', ')}.` : ''}</div>`;
+    h += `<div class="nota peligro"><b>En ${mesTxt(s.mes)} te faltan ${$$(s.falta)} para los pagos mínimos.</b><br>Tienes ${$$(s.disponible)} y necesitas ${$$(s.obligatorio)}. Por ahora no hagas pagos extra: cubre los mínimos en orden de fecha y guarda lo que sobre. Llama a tus bancos antes de la fecha límite.${rec.length ? ` Puedes revisar: ${rec.map(g => `${esc(g.nombre)} (${$$(M.mensual(g.monto, g.frecuencia))})`).join(', ')}.` : ''}</div>`;
   }
   if (s.estado === 'nunca') h += '<div class="nota peligro"><b>Con este pago la deuda nunca se termina.</b> Lo que pagas no cubre los intereses.</div>';
   const corto = c.deudas.filter(M.minimoNoCubre);
@@ -106,7 +106,7 @@ P.inicio = c => {
   }
   else {
     const u = e.tarjetas.filter(x => x.saldo > 0 && x.limite && minimoPend(x) > 0).sort((a, b) => a.limite.localeCompare(b.limite))[0];
-    if (u) h += `<div class="clave"><small>Tu próximo pago mínimo</small><h3>${esc(u.nombre)}</h3><div class="grande num">${$$(minimoPend(u))}</div><p>antes del ${fecha(u.limite)}</p>${d ? `<p>Cuando tengas dinero extra, envíalo a ${esc(d.nombre)}, que cobra ${pct(d.tasa)} anual.</p>` : ''}</div>`;
+    if (u) h += `<div class="clave"><small>Tu próximo pago mínimo</small><h3>${esc(u.nombre)}</h3><div class="grande num">${$$(minimoPend(u))}</div><p>antes del ${fecha(u.limite)}</p>${d && s.estado !== 'no-alcanza' ? `<p>Cuando tengas dinero extra, envíalo a ${esc(d.nombre)}, que cobra ${pct(d.tasa)} anual.</p>` : ''}</div>`;
   }
   h += `<div class="par"><div class="caja"><small>Deuda total</small><b class="num">${$$(c.total)}</b>${totalCuotas() ? `<small>Incluye ${$$(totalCuotas())} en extrafinanciamientos y cuotas</small>` : ''}</div><div class="caja"><small>Libre de deudas</small><b>${ok ? mesTxt(s.fin) || 'Ya' : 'Sin fecha'}</b></div></div><div class="sep"></div>${alertas(c)}`;
   const px = e.tarjetas.filter(x => x.saldo > 0 && x.limite && (minimoPend(x) == null || minimoPend(x) > 0)).sort((a, b) => a.limite.localeCompare(b.limite));
@@ -195,7 +195,7 @@ P.presupuesto = c => {
       fila('Gastos fijos', '', '−' + $$(a.totalGastos)), fila('Reserva para imprevistos', '', '−' + $$(e.reserva), 'data-a="reserva"'),
       ...(c.atrasado ? [fila('Recibos atrasados', 'Se pagan una sola vez', '−' + $$(c.atrasado))] : []),
       fila('Disponible para deudas', '', $$(a.disponible - c.atrasado)), fila('Pagos mínimos pendientes y cuotas', c.fuera.length ? 'No incluye las tarjetas con datos pendientes' : '', '−' + $$(c.minimos)),
-      fila(a.disponible - c.atrasado - c.minimos < 0 ? 'Te falta' : 'Queda para pago extra', c.pagadoMes ? `Ya pagaste ${$$(c.pagadoMes)} este mes` : '', $$(a.disponible - c.atrasado - c.minimos - c.pagadoMes))])}
+      fila(a.disponible - c.atrasado - c.minimos < 0 ? 'Te falta' : c.elegido.estado === 'no-alcanza' ? 'Guárdalo para los próximos mínimos' : 'Queda para pago extra', c.pagadoMes ? `Ya pagaste ${$$(c.pagadoMes)} este mes` : '', $$(a.disponible - c.atrasado - c.minimos - c.pagadoMes))])}
     <h2>Por quincena</h2><p class="sua">Solo cuenta tu salario y otros ingresos, sin el Airbnb.</p>
     ${q.sinDeposito.length ? `<div class="nota peligro"><b>Vencen antes de tu primer depósito del mes:</b> necesitas ${$$(q.sinDeposito.reduce((s, p) => s + p.monto, 0))} del depósito anterior.</div>${caja(q.sinDeposito.map(l))}<div class="sep"></div>` : ''}
     ${q.depositos.map(d => `${d.falta ? `<div class="nota peligro"><b>Esta quincena no alcanza:</b> faltan ${$$(d.falta)}.</div>` : ''}${caja([fila(`Depósito del ${fecha(d.fecha)}`, d.arrastre ? `Más ${$$(d.arrastre)} que sobró antes` : '', $$(d.monto)), ...d.pagos.map(l), fila(d.falta ? 'Falta' : 'Sobra', '', $$(d.falta || d.sobra))])}<div class="sep"></div>`).join('')}
